@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>JOY</title>
+<style>
+:root{--ink:#4a3556;--bg:linear-gradient(160deg,#ffe3eecc,#e9e0ffcc 50%,#dcefffcc);--glass:#fff9f0b3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#fbeefa;--bg:linear-gradient(160deg,#4a2c42dd,#342b56dd 50%,#243a52dd);--glass:#ffffff14;color-scheme:dark}}
+body{margin:0;min-height:100vh;padding:36px 22px 22px;box-sizing:border-box;background:var(--bg);color:var(--ink);font:14px "Avenir Next",sans-serif}
+header{display:flex;align-items:center;gap:12px;-webkit-app-region:drag}
+header img{width:100px}h1{margin:0;font:38px "Arial Rounded MT Bold",sans-serif}header p{margin:0}
+section{background:var(--glass);border:1px solid #ffffff66;border-radius:22px;padding:6px 16px;margin-top:14px}
+label{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;border:0;border-radius:99px;padding:13px;font:14px "Arial Rounded MT Bold",sans-serif;color:#4a3556;background:#ffc2d9;cursor:pointer;transition:transform .15s}
+.row button+button{background:#cdbdf5}.row button:active{transform:scale(.94)}
+#chars{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+#chars label{gap:4px;padding:5px 10px;border-radius:99px;background:var(--glass)}
+input,select{accent-color:#e66fa0;font:inherit}
+small{display:block;margin-top:12px;text-align:center}
+</style>
+<header><img src="assets/guide-pose-1.png" alt="Joy waving"><div><h1>JOY</h1><p>Your Little Happiness Companion</p></div></header>
+<section><label>Happiness moments today <b id="count">0</b></label></section>
+<div class="row"><button onclick="joy.do('happy')">Give me happiness</button><button onclick="joy.do('surprise')">Send me a surprise</button></div>
+<section>
+  <label>Pop-ups <input type="checkbox" id="enabled"></label>
+  <label>How often <select id="every"><option value="15">About every 15 min</option><option value="30">About every 30 min</option><option value="60">About every hour</option><option value="120">About every 2 hours</option></select></label>
+  <label>Appearance <select id="theme"><option value="system">Match my Mac</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Quiet hours <input type="checkbox" id="quiet"></label>
+  <label>From <input type="time" id="from"></label>
+  <label>Until <input type="time" id="to"></label>
+  <label>Open when I log in <input type="checkbox" id="login"></label>
+</section>
+<section><label>Favourite friends</label><div id="chars"></div></section>
+<small>JOY stays quiet while you present, watch or play.</small>
+<script>
+const names = { joy:'😎 Joy', cat:'🐱 Cat', bear:'🧸 Bear', bunny:'🐰 Bunny', cloud:'☁️ Cloud', star:'⭐ Star' };
+for (const [id, n] of Object.entries(names)) chars.insertAdjacentHTML('beforeend', `<label><input type="checkbox" value="${id}">${n}</label>`);
+const boxes = [...chars.querySelectorAll('input')];
+function show(v) {
+  count.textContent = v.count;
+  for (const id of ['enabled','quiet','login']) document.getElementById(id).checked = v[id];
+  for (const id of ['every','theme','from','to']) document.getElementById(id).value = v[id];
+  boxes.forEach(b => b.checked = v.chars.includes(b.value));
+}
+document.onchange = async e => {
+  const t = e.target;
+  const patch = chars.contains(t) ? { chars: boxes.filter(b => b.checked).map(b => b.value) }
+    : { [t.id]: t.type === 'checkbox' ? t.checked : t.id === 'every' ? Number(t.value) : t.value };
+  show(await joy.set(patch));
+};
+joy.onState(show);
+joy.get().then(show);
+</script>

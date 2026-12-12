@@ -1,0 +1,11 @@
+{
+  "name": "joy-companion", "productName": "JOY", "version": "1.0.0", "main": "main.js",
+  "description": "JOY – Your Little Happiness Companion",
+  "scripts": { "start": "electron .", "dist": "electron-builder --mac dir" },
+  "devDependencies": { "electron": "^45.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "com.joy.companion", "productName": "JOY",
+    "files": ["*.js", "*.html", "assets/**"],
+    "mac": { "identity": "-", "hardenedRuntime": false, "extendInfo": { "LSUIElement": true } }
+  }
+}

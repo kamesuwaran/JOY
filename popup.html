@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--ink:#4a3556;--card:rgba(255,247,236,.94);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--ink:#fbeefa;--card:rgba(52,40,66,.94)}}
+body{margin:0;height:100vh;overflow:hidden;font:16px/1.4 "Arial Rounded MT Bold","Avenir Next",sans-serif;color:var(--ink);user-select:none}
+#wrap{position:absolute;inset:auto 16px 16px;display:flex;flex-direction:column;align-items:center;animation:in .6s cubic-bezier(.2,1.6,.4,1) both}
+#wrap.out{animation:out .35s ease-in forwards}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#face{height:140px;margin-bottom:-14px;z-index:1;animation:bob 2.6s ease-in-out infinite}
+#face img{height:140px;filter:drop-shadow(0 4px 8px #6b4a8044)}
+#face span{font-size:96px;line-height:140px;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 4px 8px #6b4a8055)}
+#card{position:relative;align-self:stretch;padding:26px 30px 20px;text-align:center;border-radius:28px;background:var(--card);border:2px solid #ffc2d9;box-shadow:0 8px 14px #6b4a8030}
+p{margin:0}#x{position:absolute;top:6px;right:10px;font-size:18px}
+i{position:absolute;font-style:normal;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes in{from{opacity:0;transform:translateY(-30px) scale(.6)}}
+@keyframes out{to{opacity:0;transform:translateX(60px) scale(.7)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes fall{to{transform:translateY(240px) rotate(300deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}i{display:none}}
+</style>
+<div id="wrap"><button id="face" aria-label="Say something sweet"></button>
+<div id="card"><button id="x" aria-label="Dismiss">×</button><p id="msg" role="status"></p></div></div>
+<script>
+const q = new URLSearchParams(location.search), c = q.get('c'), kind = q.get('kind');
+const EMOJI = { cat:'🐱', bear:'🧸', bunny:'🐰', cloud:'☁️', star:'⭐' };
+const M = {
+  hello: [['Hey! You’re doing amazing! 💗',2],['Take a little break. You deserve it! 🌷',4],['Sending you a little happiness! ✨',1],['Don’t forget to smile today!',1],['Proud of you for making progress!',2],['A sip of water, superstar? 💧',4]],
+  happy: [['You make today brighter 🌞',6],['Yay, it’s you! 🎉',6],['One small step still counts 🌱',2]],
+  surprise: [['Peekaboo! 👀',3],['Silly face break! 😋',5],['Confetti, just for you! 🎊',6]]
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function say(list) {
+  const [text, pose] = pick(list);
+  msg.textContent = text;
+  face.innerHTML = c === 'joy' ? `<img src="assets/guide-pose-${pose}.png" alt="">` : `<span>${EMOJI[c]}</span>`;
+}
+function rain(set, n) {
+  for (let k = 0; k < n; k++) {
+    const i = document.createElement('i');
+    i.textContent = pick(set);
+    i.style.cssText = `left:${Math.random()*330}px;top:${Math.random()*40}px;animation-delay:${Math.random()*.6}s;color:${pick(['#ff8fb8','#a98bf0','#6fbdf5','#ffc75f'])}`;
+    document.body.append(i);
+    setTimeout(() => i.remove(), 3200);
+  }
+}
+let timer;
+const wait = () => timer = setTimeout(leave, 9000);
+function leave() { wrap.className = 'out'; setTimeout(() => joy.do('close'), 350); }
+wrap.onmouseenter = () => clearTimeout(timer);
+wrap.onmouseleave = () => { clearTimeout(timer); wait(); };
+face.onclick = () => { say([...M.hello, ...M.happy]); rain(['💗','💕'], 8); joy.do('tap'); };
+x.onclick = leave;
+say(M[kind] || M.hello);
+if (kind !== 'hello' || Math.random() < .2) rain(kind === 'happy' ? ['💗','✨','●'] : ['●','■','✦'], 32);
+wait();
+</script>
